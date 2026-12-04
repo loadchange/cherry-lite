@@ -95,7 +95,7 @@ export function sanitizeFilename(fileName: string, replacement = '_'): string {
     .substring(0, 255)
     .replace(/[\s.]+$/, '')
 
-  if (!sanitized) {
+  if (!sanitized || WINDOWS_RESERVED_NAMES.test(sanitized)) {
     sanitized = 'untitled'
   }
 
