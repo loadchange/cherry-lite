@@ -1,5 +1,3 @@
-import type { Key } from 'react'
-
 import i18n from '@renderer/i18n/resolver'
 import { formatFileSize } from '@renderer/utils/file'
 import {
@@ -8,6 +6,7 @@ import {
   BACKUP_NEWER_VERSION_ERROR_CODE,
   BACKUP_OPERATION_BUSY_ERROR_CODE
 } from '@shared/types/backup'
+import type { Key } from 'react'
 
 export function retainListedBackupKeys(keys: Key[], files: ReadonlyArray<{ fileName: string }>): Key[] {
   const listed = new Set(files.map((file) => file.fileName))

@@ -9,11 +9,11 @@ import fs from 'fs'
 import path from 'path'
 
 import { applyMigrations } from './applyMigrations'
-import { registerSqliteFunctions } from './sqliteFunctions'
 import { checkpointTruncateAssert } from './restore/checkpoint'
 import { snapshotTo } from './restore/snapshot'
 import { seeders } from './seeding/seederRegistry'
 import { SeedRunner } from './seeding/SeedRunner'
+import { registerSqliteFunctions } from './sqliteFunctions'
 import type { DbOrTx, DbType } from './types'
 
 const logger = loggerService.withContext('DbService')

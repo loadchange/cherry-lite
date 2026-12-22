@@ -78,7 +78,8 @@ export function encodeSearchCursor(createdAt: number, id: string): string {
 
 function buildFtsCondition(term: string, regex: RegExp): SQL {
   // FTS5 uses older Unicode case tables. Only use a literal fragment whose case it can match reliably.
-  const fragment = term.split(/[\p{Cased}--\p{ASCII}]|\0/v).find((part) => [...part].length >= 3)
+  // oxlint-disable-next-line no-control-regex
+  const fragment = term.split(/[\p{Cased}--\p{ASCII}]|\u0000/v).find((part) => [...part].length >= 3)
   const literalMatch = sql`search_regexp(${regex.source}, fts.searchable_text)`
   const wildcard = term.match(/[%_]/)?.[0]
   if (wildcard) {
