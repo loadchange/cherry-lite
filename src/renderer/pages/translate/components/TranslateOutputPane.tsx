@@ -1,5 +1,6 @@
 import { Scrollbar } from '@cherrystudio/ui'
 import { loggerService } from '@logger'
+import ReadAloudButton from '@renderer/components/tts/ReadAloudButton'
 import { toast } from '@renderer/services/toast'
 import { Check, Copy, Image } from 'lucide-react'
 import { type Ref, useEffect, useRef, useState } from 'react'
@@ -16,6 +17,8 @@ type Props = {
   copied: boolean
   onCopy: () => void
   onScroll: () => void
+  ttsSourceId: string
+  ttsLocale?: string
 }
 
 const TranslateOutputPane = ({
@@ -26,7 +29,9 @@ const TranslateOutputPane = ({
   translating,
   copied,
   onCopy,
-  onScroll
+  onScroll,
+  ttsSourceId,
+  ttsLocale
 }: Props) => {
   const { t } = useTranslation()
   const captureRef = useRef<HTMLDivElement>(null)
@@ -78,7 +83,7 @@ const TranslateOutputPane = ({
       <Scrollbar
         ref={ref}
         onScroll={onScroll}
-        className="selectable min-h-0 flex-1 overflow-x-hidden p-4 pr-12 text-base leading-relaxed">
+        className="selectable min-h-0 flex-1 overflow-x-hidden p-4 pr-24 text-base leading-relaxed">
         <div ref={captureRef} className="flex min-h-full flex-col bg-background p-2 text-foreground">
           {translating && !translatedContent ? (
             <div className="flex items-center gap-2 text-muted-foreground">
@@ -94,7 +99,14 @@ const TranslateOutputPane = ({
           ) : null}
         </div>
       </Scrollbar>
-      <div className="absolute top-4 right-3 flex">
+      <div className="absolute top-4 right-3 flex items-center gap-0.5">
+        <ReadAloudButton
+          sourceId={ttsSourceId}
+          text={translatedContent}
+          locale={ttsLocale}
+          label={t('tts.read_translation')}
+          disabled={translating || !translatedContent.trim()}
+        />
         <IconButton
           size="sm"
           onClick={() => void copyImage()}
