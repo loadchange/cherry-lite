@@ -9,6 +9,7 @@ import fs from 'fs'
 import path from 'path'
 
 import { applyMigrations } from './applyMigrations'
+import { registerSqliteFunctions } from './sqliteFunctions'
 import { checkpointTruncateAssert } from './restore/checkpoint'
 import { snapshotTo } from './restore/snapshot'
 import { seeders } from './seeding/seederRegistry'
@@ -49,6 +50,7 @@ export class DbService extends BaseService {
       // persistent connection for the process lifetime, so the per-connection PRAGMAs set
       // once in configurePragmas() never need replaying.
       this.sqlite = new Database(application.getPath('app.database.file'))
+      registerSqliteFunctions(this.sqlite)
       this.db = drizzle({ client: this.sqlite, casing: 'snake_case' })
       if (DIAGNOSTICS_ENABLED) this.installSlowQueryProbe()
       logger.info('Database connection initialized', {

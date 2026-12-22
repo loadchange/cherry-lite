@@ -265,17 +265,21 @@ describe('fsyncDirectoryOf (end-to-end warn observability via atomicWriteFile)',
   let actualOpen: typeof NodeFsPromises.open
   let actualRename: typeof NodeFsPromises.rename
   let actualUnlink: typeof NodeFsPromises.unlink
+  let actualStat: typeof NodeFsPromises.stat
 
   beforeEach(async () => {
     const actual = await vi.importActual<typeof NodeFsPromises>('node:fs/promises')
     actualOpen = actual.open
     actualRename = actual.rename
     actualUnlink = actual.unlink
+    actualStat = actual.stat
     tmp = await mkdtemp(path.join(tmpdir(), 'cherry-fm-fsync-warn-'))
     mockOpen.mockReset()
     mockRename.mockReset()
     mockUnlink.mockReset()
+    mockStat.mockReset()
     mockLoggerWarn.mockClear()
+    mockStat.mockImplementation((p) => actualStat(p as string))
     mockOpen.mockImplementation((p, flags) => actualOpen(p as string, flags as never))
     mockRename.mockImplementation((...args) => actualRename(...(args as [string, string])))
     mockUnlink.mockImplementation((p) => actualUnlink(p as string))
@@ -344,17 +348,21 @@ describe('atomicWriteFile (write/sync failure cleans up .tmp-{uuid})', () => {
   let actualOpen: typeof NodeFsPromises.open
   let actualRename: typeof NodeFsPromises.rename
   let actualUnlink: typeof NodeFsPromises.unlink
+  let actualStat: typeof NodeFsPromises.stat
 
   beforeEach(async () => {
     const actual = await vi.importActual<typeof NodeFsPromises>('node:fs/promises')
     actualOpen = actual.open
     actualRename = actual.rename
     actualUnlink = actual.unlink
+    actualStat = actual.stat
     tmp = await mkdtemp(path.join(tmpdir(), 'cherry-fm-atomicwrite-leak-'))
     mockOpen.mockReset()
     mockRename.mockReset()
     mockUnlink.mockReset()
+    mockStat.mockReset()
     mockLoggerWarn.mockClear()
+    mockStat.mockImplementation((p) => actualStat(p as string))
     mockOpen.mockImplementation((p, flags) => actualOpen(p as string, flags as never))
     mockRename.mockImplementation((...args) => actualRename(...(args as [string, string])))
     mockUnlink.mockImplementation((p) => actualUnlink(p as string))

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { applyMigrations } from '@data/db/applyMigrations'
+import { registerSqliteFunctions } from '@data/db/sqliteFunctions'
 import { SeedRunner } from '@data/db/seeding/SeedRunner'
 import type { DbType, ISeeder } from '@data/db/types'
 import { MockMainDbServiceUtils } from '@test-mocks/main/DbService'
@@ -80,6 +81,7 @@ export function setupTestDatabase(options: TestDatabaseOptions = {}): TestDataba
     tempDir = mkdtempSync(join(tmpdir(), 'cs-test-db-'))
     const dbPath = join(tempDir, 'test.db')
     sqlite = new Database(dbPath)
+    registerSqliteFunctions(sqlite)
     db = drizzle({ client: sqlite, casing: 'snake_case' })
 
     // Per-connection PRAGMAs — better-sqlite3 keeps one connection, so set once.
