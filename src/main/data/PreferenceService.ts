@@ -26,6 +26,8 @@ import { BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 import { isEqual } from 'es-toolkit/compat'
 
 import { preferenceTable } from './db/schemas/preference'
+import { translateLanguageTable } from './db/schemas/translateLanguage'
+import { getTranslateLanguagePreferenceRepairs } from './translateLanguagePreferences'
 
 const logger = loggerService.withContext('PreferenceService')
 
@@ -199,7 +201,7 @@ type ResolvedPreferenceKey =
 @DependsOn(['DbService'])
 export class PreferenceService extends BaseService {
   private windowSubscriptions = new Map<number, Set<string>>() // windowId -> Set<keys>
-  private cache: PreferenceDefaultScopeType = DefaultPreferences.default
+  private cache: PreferenceDefaultScopeType = { ...DefaultPreferences.default }
 
   // Custom notifier for main process change notifications
   private notifier = new PreferenceNotifier()
@@ -224,6 +226,7 @@ export class PreferenceService extends BaseService {
         }
       }
 
+      await this.repairTranslateLanguagePreferences()
       this.setupWindowCleanup()
       logger.info(`Preference cache initialized with ${results.length} values`)
     } catch (error) {
@@ -237,6 +240,20 @@ export class PreferenceService extends BaseService {
    */
   protected onReady(): void {
     this.registerIpcHandlers()
+  }
+
+  /** Repair saved selections at startup and before removing a custom language. */
+  public async repairTranslateLanguagePreferences(removing?: string): Promise<void> {
+    const rows = application
+      .get('DbService')
+      .getDb()
+      .select({ code: translateLanguageTable.langCode })
+      .from(translateLanguageTable)
+      .all()
+    const available = new Set(rows.map((row) => row.code))
+    if (removing !== undefined && !available.delete(removing)) return
+    const updates = getTranslateLanguagePreferenceRepairs(this.cache, available)
+    if (Object.keys(updates).length) await this.setMultiple(updates)
   }
 
   /**
