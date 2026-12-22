@@ -71,6 +71,14 @@ describe('macOS release and auto-update configuration', () => {
     expect(publicationStep('softprops/action-gh-release@').with?.fail_on_unmatched_files).toBe(true)
   })
 
+  it('starts the v2.2 release line at v2.2.10 on the next main build', () => {
+    const stamp = steps.find((step) => step.name === 'Stamp incrementing release version')
+    expect(stamp?.run).toContain('RELEASE_MINOR=2')
+    expect(stamp?.run).toContain('RELEASE_START_PATCH=10')
+    expect(stamp?.run).toContain('RELEASE_START_RUN_NUMBER=27')
+    expect(JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version).toBe('2.2.10')
+  })
+
   it('verifies update metadata against the stamped version after packaging and before either publication', () => {
     const verificationSteps = steps.filter((step) => step.run?.includes('scripts/verify-mac-update.js'))
     expect(verificationSteps).toHaveLength(1)
