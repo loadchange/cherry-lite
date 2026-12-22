@@ -18,6 +18,9 @@
  * shared logging surface lands.
  */
 
+/** Windows device names, reserved with or without an extension (`CON`, `COM1.txt`). */
+const WINDOWS_RESERVED_NAMES = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\.|$)/i
+
 export type ValidateFileNameResult = { valid: true } | { valid: false; error: string }
 
 /**
