@@ -5,7 +5,7 @@
 - 项目关系：Cherry Studio 是功能完整版上游；Cherry Lite 是保留对话、翻译及其可选工具的裁剪版。本次继续按 Lite 架构回移修复，不直接合并上游主分支。
 - 上次同步基准：Cherry Studio `8b3b0f4dacc2771c9509c09b7c15fb525bc8629c`（2026-11-09，v2.1.10，见 [2026-11-09 同步记录](./UPSTREAM_SYNC_2026-11-09.md)）。
 - 本次审阅上限：Cherry Studio `79e4aeac8fc4a90f9cf5179e58b1fd58f7f6b229`（2026-12-22，v2.2.10 后 main）。
-- 审阅区间：`8b3b0f4d..79e4aeac8f`，共 2087 个提交。这不是全量合并，本轮自动回移并适配了 58 个与 Lite 保留范围兼容的上游提交，其余提交（尤其是已裁剪模块与需要跟随上游大规模重构的提交）未纳入。
+- 审阅区间：`8b3b0f4d..79e4aeac8f`，共 2087 个提交。这不是全量合并，本轮自动回移并适配了 57 个与 Lite 保留范围兼容的上游提交，其余提交（尤其是已裁剪模块与需要跟随上游大规模重构的提交）未纳入。
 - Lite 起点：`d854e7357b`（v2.1.10 同步合并）；工作分支：`sync/upstream-2026-12-22`。
 
 ## 已回移内容
@@ -25,7 +25,7 @@
 | --- | --- |
 | 编辑消息后刷新渲染消息列表 | `9fabd8fc42` |
 | 聊天气泡、消息流程、分支面板与右侧栏：浏览器调整条全高可拖拽，分支面板菜单层级正确 | `20656fa020`、`9b0fdbff5a` |
-| Markdown：className 运行时安全、代码块禁用连字、KaTeX 公式编号不重叠、聊天窗口加载 KaTeX 样式 | `25f315c071`、`e99451ef5e`、`cc62723af7`、`58fda9a16b` |
+| Markdown：className 运行时安全、代码块禁用连字、KaTeX 公式编号不重叠 | `25f315c071`、`e99451ef5e`、`cc62723af7` |
 | Markdown 导出：处理引用时保留代码、行内代码、缩进和嵌套代码 | `05453d0471`、`e1a57b0326`、`febc55844a` |
 | 错误块悬停关闭按钮、错误详情大整数/共享引用序列化、诊断 BigInt 序列化 | `9a062fdb01`、`b92f59ccef`、`56d0917f87`、`1f21087df1` |
 | 本地文件预览、HTML 产物弹窗避开原生窗口按钮、favicon 深色模式可见 | `2a81b0e0ed`、`e4dbc9fa95` |
@@ -70,6 +70,7 @@
 - `filename.ts` 补充 `WINDOWS_RESERVED_NAMES` 常量，使最终截断后再次校验保留设备名。
 - 适配 `filesystem.test.ts` 的 `handleDeleteTool` 调用、`FileProcessingSettings` 中 PaddleOCR-VL 选项断言，以及 `fs.errno-warn.test.ts` 对 `stat` mock 的真实透传。
 - 适配 `remoteFetch` 超限错误断言。
+- 回退 `58fda9a16b` 对 `tailwind.css` 追加的 KaTeX CSS import：Lite 的聊天 Markdown 已通过 `@cherrystudio/ui/components/composites/markdown/styles` 加载 KaTeX 样式，该 Tailwind/PostCSS 链路在开发模式会解析失败；本轮不重复导入。
 
 ## 继续排除
 
