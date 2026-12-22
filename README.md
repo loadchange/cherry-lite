@@ -28,7 +28,7 @@ Cherry Lite 从 [Cherry Studio](https://github.com/CherryHQ/cherry-studio) 裁�
 - **数据**：本地备份 / 恢复 / 导入；可改数据目录
 - **界面**：浅色 / 深色；语言为简体中文、English
 
-网页搜索可选 DuckDuckGo、Parallel、DeepSeek、Desearch、SearchApi、Serply、元宝等服务，网页抓取支持 Crawl4AI；服务不可用时可自动降级并提示实际使用的提供方。具体同步范围见 [2026-11-09 上游同步记录](./UPSTREAM_SYNC_2026-11-09.md)。
+网页搜索可选 DuckDuckGo、Parallel、DeepSeek、Desearch、SearchApi、Serply、元宝等服务，网页抓取支持 Crawl4AI；服务不可用时可自动降级并提示实际使用的提供方。具体同步范围见 [2026-12-22 上游同步记录](./UPSTREAM_SYNC_2026-12-22.md)。
 
 当前仓库的发布流水线只打 **macOS**（Apple Silicon 与 Intel）`.dmg`，用 Developer ID 签名并公证后发到 [GitHub Releases](https://github.com/loadchange/cherry-studio-lite/releases)。Windows / Linux 的打包脚本还在，但没有对应的云构建。
 
