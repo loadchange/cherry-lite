@@ -112,7 +112,8 @@ export class LoggerService {
     // Daily rotate file transport for general logs
     transports.push(
       new DailyRotateFile({
-        filename: path.join(this.logsDir, 'app.%DATE%.log'),
+        filename: path.join(this.logsDir, 'app.%DATE%'),
+        extension: '.log',
         datePattern: 'YYYY-MM-DD',
         maxSize: '10m',
         maxFiles: '30d'
@@ -123,7 +124,8 @@ export class LoggerService {
     transports.push(
       new DailyRotateFile({
         level: 'warn',
-        filename: path.join(this.logsDir, 'app-error.%DATE%.log'),
+        filename: path.join(this.logsDir, 'app-error.%DATE%'),
+        extension: '.log',
         datePattern: 'YYYY-MM-DD',
         maxSize: '10m',
         maxFiles: '60d'
