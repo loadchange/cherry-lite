@@ -35,11 +35,14 @@ afterEach(async () => {
 })
 
 describe('Edge speech transport', () => {
-  it('keeps the public security token stable for a five-minute window', () => {
+  it('keeps the public v2 security token stable for a five-minute window', () => {
     const start = Date.UTC(2026, 8, 6, 12, 0)
-    expect(edgeSecurityToken(start)).toMatch(/^[0-9A-F]{64}$/)
+    expect(edgeSecurityToken(start)).toMatch(/^[0-9A-F]{16}-[0-9A-F]{64}$/)
     expect(edgeSecurityToken(start + 299_000)).toBe(edgeSecurityToken(start))
     expect(edgeSecurityToken(start + 300_000)).not.toBe(edgeSecurityToken(start))
+    expect(edgeSecurityToken(0)).toBe(
+      '52BC7A17B50DFEC9-28C4394775C8751CD2F6859C030C06DB1489ACAB3B3A7651831FC26895177ED6'
+    )
   })
 
   it('decodes protocol frames and rejects truncated or non-audio frames', () => {
@@ -69,6 +72,9 @@ describe('Edge speech transport', () => {
     expect(sent[0]).toContain('Path:speech.config')
     expect(sent[1]).toContain('Hello &amp; 你好')
     expect(connect.mock.calls[0][0]).toContain('Sec-MS-GEC=')
+    expect(connect.mock.calls[0][0]).toContain('Sec-MS-GEC-Version=2-')
+    expect(connect.mock.calls[0][0]).toContain('Ocp-Apim-Subscription-Key=')
+    expect(connect.mock.calls[0][0]).toContain('api.msedgeservices.com')
     expect(connect.mock.calls[0][1].followRedirects).toBe(false)
   })
 
