@@ -4,6 +4,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@cherrystudio/ui/styles/theme.css';
+@import './vendor/katex.css' layer(app);
 
 @source '../../../../packages/ui/src/**/*.{js,ts,jsx,tsx}';
 @source '../../../../node_modules/streamdown/dist/*.js';
