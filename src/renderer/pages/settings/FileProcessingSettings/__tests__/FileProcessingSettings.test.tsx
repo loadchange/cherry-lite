@@ -758,7 +758,7 @@ describe('processing settings pages', () => {
 
     expect(await screen.findByRole('button', { name: 'PP-OCRv6' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'PP-OCRv5' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'PaddleOCR-VL-1.5' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'PaddleOCR-VL-1.5' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'PP-StructureV3' })).not.toBeInTheDocument()
   })
 
