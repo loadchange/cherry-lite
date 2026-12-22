@@ -18,6 +18,7 @@ import { useModels } from '@renderer/hooks/useModel'
 import { useSmoothStream } from '@renderer/hooks/useSmoothStream'
 import { useTemporaryValue } from '@renderer/hooks/useTemporaryValue'
 import { useTimer } from '@renderer/hooks/useTimer'
+import { ttsContentVersion } from '@renderer/hooks/useTts'
 import { ipcApi } from '@renderer/ipc'
 import { toast } from '@renderer/services/toast'
 import { type FileMetadata, isImageFileMetadata } from '@renderer/types/file'
@@ -32,6 +33,7 @@ import {
   determineTargetLanguage,
   UNKNOWN_LANG_CODE
 } from '@renderer/utils/translate'
+import { uuid } from '@renderer/utils/uuid'
 import type { TranslateLangCode } from '@shared/data/preference/preferenceTypes'
 import { BUILTIN_LANGUAGE } from '@shared/data/presets/translateLanguages'
 import { FileProcessingJobOutputSchema } from '@shared/data/types/fileProcessing'
@@ -162,6 +164,7 @@ const TranslatePage: FC = () => {
     onResponse: smoothUpdate
   })
 
+  const [ttsInstance] = useState(() => uuid())
   const [renderedMarkdown, setRenderedMarkdown] = useState<string>('')
   const [copied, setCopied] = useTemporaryValue(false, 2000)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -183,6 +186,13 @@ const TranslatePage: FC = () => {
   const modelsById = useMemo(() => new Map(models.map((model) => [model.id, model])), [models])
   const selectedModel = selectedModelId ? modelsById.get(selectedModelId) : undefined
   const selectedModelIcon = useIcon(selectedModel ? getModelLogoRef(selectedModel) : undefined)
+  const sourceTtsLocale =
+    sourceLanguage !== 'auto' && sourceLanguage !== UNKNOWN_LANG_CODE
+      ? sourceLanguage
+      : detectedLanguage && detectedLanguage !== UNKNOWN_LANG_CODE
+        ? detectedLanguage
+        : undefined
+  const targetTtsLocale = targetLanguage !== UNKNOWN_LANG_CODE ? targetLanguage : undefined
 
   const safePersist = useCallback(
     async (persistPromise: Promise<unknown>, actionName: string) => {
@@ -760,6 +770,8 @@ const TranslatePage: FC = () => {
               disabled={isTranslating || isDetecting || isProcessing || isOcrRunning}
               ocrProcessing={isOcrRunning}
               selecting={selecting}
+              ttsSourceId={`translation:source:${ttsInstance}:${ttsContentVersion(translateInput)}`}
+              ttsLocale={sourceTtsLocale}
             />
           </section>
 
@@ -773,6 +785,8 @@ const TranslatePage: FC = () => {
               copied={copied}
               onCopy={onCopyOutput}
               onScroll={outputScrollHandler}
+              ttsSourceId={`translation:target:${ttsInstance}:${ttsContentVersion(translateOutput)}`}
+              ttsLocale={targetTtsLocale}
             />
           </section>
         </div>

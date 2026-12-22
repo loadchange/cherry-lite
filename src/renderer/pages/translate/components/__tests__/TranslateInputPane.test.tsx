@@ -4,9 +4,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import TranslateInputPane from '../TranslateInputPane'
 
 const dragState = vi.hoisted(() => ({ isDragging: false }))
+const readAloudMock = vi.hoisted(() => vi.fn())
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key })
+}))
+
+vi.mock('@renderer/components/tts/ReadAloudButton', () => ({
+  default: (props: { sourceId: string; text: string; locale?: string; label?: string; disabled?: boolean }) => {
+    readAloudMock(props)
+    return (
+      <button
+        type="button"
+        aria-label={props.label}
+        disabled={props.disabled}
+        data-source-id={props.sourceId}
+        data-locale={props.locale}
+        data-text={props.text}
+      />
+    )
+  }
 }))
 
 vi.mock('@renderer/hooks/useDrag', () => ({
@@ -49,12 +66,15 @@ const baseProps = () => ({
   onCancelOcr: vi.fn(),
   disabled: false,
   ocrProcessing: false,
-  selecting: false
+  selecting: false,
+  ttsSourceId: 'translation:source:1:5-abc',
+  ttsLocale: 'zh-cn'
 })
 
 describe('TranslateInputPane', () => {
   afterEach(() => {
     dragState.isDragging = false
+    readAloudMock.mockReset()
   })
 
   it('disables file upload while the parent pane is disabled', () => {
@@ -86,6 +106,28 @@ describe('TranslateInputPane', () => {
     fireEvent.click(screen.getByRole('button', { name: 'common.clear' }))
 
     expect(props.onTextChange).toHaveBeenCalledWith('')
+  })
+
+  it('passes the source text and locale to read aloud', () => {
+    const props = { ...baseProps(), text: '你好世界' }
+    render(<TranslateInputPane {...props} />)
+
+    expect(readAloudMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sourceId: 'translation:source:1:5-abc',
+        text: '你好世界',
+        locale: 'zh-cn',
+        label: 'tts.read_aloud',
+        disabled: false
+      })
+    )
+  })
+
+  it('disables read aloud while OCR is processing', () => {
+    const props = { ...baseProps(), text: 'hello', ocrProcessing: true }
+    render(<TranslateInputPane {...props} />)
+
+    expect(screen.getByRole('button', { name: 'tts.read_aloud' })).toBeDisabled()
   })
 
   it('hides the clear button when there is no text', () => {

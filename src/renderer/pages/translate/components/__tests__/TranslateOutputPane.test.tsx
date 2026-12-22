@@ -4,6 +4,23 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TranslateOutputPane from '../TranslateOutputPane'
 
 const imageMocks = vi.hoisted(() => ({ capture: vi.fn(), copy: vi.fn(), success: vi.fn(), error: vi.fn() }))
+const readAloudMock = vi.hoisted(() => vi.fn())
+vi.mock('@renderer/components/tts/ReadAloudButton', () => ({
+  default: (props: { sourceId: string; text: string; locale?: string; label?: string; disabled?: boolean }) => {
+    readAloudMock(props)
+    return (
+      <button
+        type="button"
+        aria-label={props.label}
+        disabled={props.disabled}
+        data-source-id={props.sourceId}
+        data-locale={props.locale}
+        data-text={props.text}
+      />
+    )
+  }
+}))
+
 vi.mock('@renderer/utils/image', () => ({
   captureScrollableAsDataUrl: imageMocks.capture,
   copyImageToClipboard: imageMocks.copy
@@ -38,7 +55,9 @@ const baseProps = () => ({
   translating: false,
   copied: false,
   onCopy: vi.fn(),
-  onScroll: vi.fn()
+  onScroll: vi.fn(),
+  ttsSourceId: 'translation:target:1:5-xyz',
+  ttsLocale: 'en-us'
 })
 
 describe('TranslateOutputPane', () => {
@@ -100,6 +119,27 @@ describe('TranslateOutputPane', () => {
     expect(screen.getByText('partial output')).toBeInTheDocument()
     expect(screen.getByText('14')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'common.copy' })).toBeEnabled()
+  })
+
+  it('passes the translated text and target locale to read aloud', () => {
+    render(<TranslateOutputPane {...baseProps()} translatedContent="translated text" />)
+
+    expect(readAloudMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sourceId: 'translation:target:1:5-xyz',
+        text: 'translated text',
+        locale: 'en-us',
+        label: 'tts.read_translation',
+        disabled: false
+      })
+    )
+  })
+
+  it('disables read aloud while output is empty or streaming', () => {
+    const { rerender } = render(<TranslateOutputPane {...baseProps()} />)
+    expect(screen.getByRole('button', { name: 'tts.read_translation' })).toBeDisabled()
+    rerender(<TranslateOutputPane {...baseProps()} translatedContent="partial" translating />)
+    expect(screen.getByRole('button', { name: 'tts.read_translation' })).toBeDisabled()
   })
 
   it('shows the processing indicator while waiting for output', () => {

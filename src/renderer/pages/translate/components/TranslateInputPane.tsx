@@ -5,6 +5,7 @@ import uploadPdfIcon from '@renderer/assets/images/translate/upload-pdf.svg'
 import uploadPptIcon from '@renderer/assets/images/translate/upload-ppt.svg'
 import uploadTextIcon from '@renderer/assets/images/translate/upload-text.svg'
 import uploadWordIcon from '@renderer/assets/images/translate/upload-word.svg'
+import ReadAloudButton from '@renderer/components/tts/ReadAloudButton'
 import { useDrag } from '@renderer/hooks/useDrag'
 import { Copy, LoaderCircle, X } from 'lucide-react'
 import type { KeyboardEvent, Ref } from 'react'
@@ -27,6 +28,8 @@ type Props = {
   disabled: boolean
   ocrProcessing: boolean
   selecting: boolean
+  ttsSourceId: string
+  ttsLocale?: string
 }
 
 const TranslateInputPane = ({
@@ -42,7 +45,9 @@ const TranslateInputPane = ({
   onCancelOcr,
   disabled,
   ocrProcessing,
-  selecting
+  selecting,
+  ttsSourceId,
+  ttsLocale
 }: Props) => {
   const { t } = useTranslation()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -87,17 +92,21 @@ const TranslateInputPane = ({
             disabled={disabled}
             spellCheck={false}
             placeholder={t('translate.input.placeholder')}
-            className="min-h-full w-full resize-none overflow-hidden bg-transparent p-4 pr-12 text-base text-foreground leading-relaxed outline-none placeholder:font-normal placeholder:text-muted-foreground"
+            className="min-h-full w-full resize-none overflow-hidden bg-transparent p-4 pr-20 text-base text-foreground leading-relaxed outline-none placeholder:font-normal placeholder:text-muted-foreground"
           />
         </Scrollbar>
-        <IconButton
-          size="sm"
-          onClick={onCopy}
-          disabled={!text}
-          aria-label={t('common.copy')}
-          className="absolute top-4 right-3">
-          <Copy size={14} />
-        </IconButton>
+        <div className="absolute top-4 right-3 flex items-center gap-0.5">
+          <ReadAloudButton
+            sourceId={ttsSourceId}
+            text={text}
+            locale={ttsLocale}
+            label={t('tts.read_aloud')}
+            disabled={ocrProcessing || !text.trim()}
+          />
+          <IconButton size="sm" onClick={onCopy} disabled={!text} aria-label={t('common.copy')}>
+            <Copy size={14} />
+          </IconButton>
+        </div>
       </div>
       {!text && (
         <button
