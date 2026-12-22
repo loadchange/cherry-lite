@@ -1,7 +1,6 @@
+import { buildSearchSnippet } from '@main/utils/searchSnippet'
 import { mockMainLoggerService } from '@test-mocks/MainLoggerService'
 import { describe, expect, it, vi } from 'vitest'
-
-import { buildSearchSnippet } from '@main/utils/searchSnippet'
 
 import { searchWithCursor } from '../ftsSearch'
 

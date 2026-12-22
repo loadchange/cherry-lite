@@ -1,5 +1,4 @@
 import { stripMarkdownFormatting } from '@main/utils/searchSnippet'
-
 import type Database from 'better-sqlite3'
 
 const MAX_REGEXP_CACHE_SIZE = 256

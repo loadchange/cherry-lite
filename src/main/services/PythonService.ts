@@ -1,12 +1,11 @@
 import { randomUUID } from 'node:crypto'
 
-import { type IpcMainEvent, ipcMain } from 'electron'
-
 import { application } from '@application'
 import { BaseService, DependsOn, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
 import { validateSender } from '@main/core/security/validateSender'
 import { WindowType } from '@main/core/window/types'
 import { IpcChannel } from '@shared/IpcChannel'
+import { ipcMain,type IpcMainEvent } from 'electron'
 
 interface PythonExecutionRequest {
   id: string
