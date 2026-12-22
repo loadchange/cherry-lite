@@ -77,6 +77,7 @@ export {
   probeReadable,
   read,
   readChunk,
+  readTailLines,
   realpath,
   remove,
   removeDir,
