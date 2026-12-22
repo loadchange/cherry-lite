@@ -352,7 +352,7 @@ describe('fetchRemoteText', () => {
     })
 
     await expect(fetchRemoteText('https://example.com/stream', { maxBytes: 8 })).rejects.toThrow(
-      /Remote response too large/
+      'Remote response too large: received 10 bytes, exceeding the 8-byte limit'
     )
 
     expect(response.destroy).toHaveBeenCalledOnce()

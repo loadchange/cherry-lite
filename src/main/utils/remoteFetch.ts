@@ -184,7 +184,9 @@ async function fetchRemoteTextFromUrl(
 
         if (totalBytes > maxBytes) {
           response.destroy()
-          fail(new Error(`Remote response too large: exceeded ${maxBytes} bytes`))
+          fail(
+            new Error(`Remote response too large: received ${totalBytes} bytes, exceeding the ${maxBytes}-byte limit`)
+          )
           return
         }
 
