@@ -90,4 +90,12 @@
 
 ## 验证
 
-- 待填写：`pnpm typecheck`、全量 Vitest、i18n 检查、变更文件格式/静态检查结果。
+使用 Node.js 24.11.1、pnpm 11.8.0。
+
+- `pnpm typecheck`（Main / Renderer / aiCore）：通过。
+- 全量 Vitest：`pnpm exec vitest run --maxWorkers=4 --silent=true`，1301 个测试文件全部通过；16060 项通过、65 项跳过。
+- `pnpm i18n:check`：通过。
+- `biome format`（本轮变更文件）：无需要修复格式。
+- `oxlint --deny-warnings`（本轮变更的 TS/JS 文件）：0 警告、0 错误。
+- `eslint`（本轮变更的 TS/JS 文件）：0 错误，1 条既有警告（`CommandMenus.tsx` 的 `React.cloneElement` 提示）。
+- 未执行：`pnpm build`（Electron 打包）、完整 e2e、正式签名/公证。
