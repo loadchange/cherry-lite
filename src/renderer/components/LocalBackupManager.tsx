@@ -14,7 +14,7 @@ import {
 import { restoreFromLocal } from '@renderer/services/BackupService'
 import { popup } from '@renderer/services/popup'
 import { toast } from '@renderer/services/toast'
-import { getLocalizedBackupErrorMessage } from '@renderer/utils/backup'
+import { getLocalizedBackupErrorMessage, retainListedBackupKeys } from '@renderer/utils/backup'
 import { formatFileSize } from '@renderer/utils/file'
 import dayjs from 'dayjs'
 import { ChevronLeft, ChevronRight, CircleAlert, RefreshCw, Trash2 } from 'lucide-react'
@@ -55,6 +55,7 @@ export function LocalBackupManager({ visible, onClose, localBackupDir, restoreMe
     try {
       const files = await window.api.backup.listLocalBackupFiles(localBackupDir)
       setBackupFiles(files)
+      setSelectedRowKeys((keys) => retainListedBackupKeys(keys, files))
     } catch {
       toast.error(t('settings.data.local.backup.manager.fetch.error'))
     } finally {
@@ -125,10 +126,10 @@ export function LocalBackupManager({ visible, onClose, localBackupDir, restoreMe
       }
       toast.success(t('settings.data.local.backup.manager.delete.success.multiple', { count: selectedRowKeys.length }))
       setSelectedRowKeys([])
-      await fetchBackupFiles()
     } catch {
       toast.error(t('settings.data.local.backup.manager.delete.error'))
     } finally {
+      await fetchBackupFiles()
       setDeleting(false)
     }
   }
