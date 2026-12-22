@@ -74,6 +74,38 @@ describe('rehypePrefixSvgReferences', () => {
     expect(rect.properties.values).toEqual(['url(#user-content-gradient)', '#user-content-gradient'])
   })
 
+  it('rewrites array-valued SVG properties', () => {
+    const tree: Root = {
+      type: 'root',
+      children: [
+        {
+          type: 'element',
+          tagName: 'svg',
+          properties: {},
+          children: [
+            {
+              type: 'element',
+              tagName: 'linearGradient',
+              properties: { id: 'user-content-gradient' },
+              children: []
+            },
+            {
+              type: 'element',
+              tagName: 'rect',
+              properties: { dataReferences: ['url(#gradient)', '#gradient'] },
+              children: []
+            }
+          ]
+        }
+      ]
+    }
+
+    rehypePrefixSvgReferences()(tree)
+
+    const rect = (tree.children[0] as Element).children[1] as Element
+    expect(rect.properties.dataReferences).toEqual(['url(#user-content-gradient)', '#user-content-gradient'])
+  })
+
   it('keeps same-id SVG references scoped to each SVG subtree', () => {
     const output = processHtml(`
       <svg data-diagram="one">
