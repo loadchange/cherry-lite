@@ -828,7 +828,7 @@ const ChatComposerInner = ({
     setFiles(editableDraft.files)
   })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!editingMessageForCurrentTopic) {
       restoredEditingSessionIdRef.current = null
       editingOriginalFilePartsByTokenIdRef.current = new Map()
