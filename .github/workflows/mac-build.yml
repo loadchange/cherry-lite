@@ -75,7 +75,12 @@ jobs:
       - name: Stamp incrementing release version
         id: meta
         run: |
-          VERSION="2.0.${GITHUB_RUN_NUMBER}"
+          # v2.0.26 was run #26. The next main build (run #27) starts the v2.2 line at v2.2.10.
+          RELEASE_MINOR=2
+          RELEASE_START_PATCH=10
+          RELEASE_START_RUN_NUMBER=27
+          PATCH=$((RELEASE_START_PATCH + GITHUB_RUN_NUMBER - RELEASE_START_RUN_NUMBER))
+          VERSION="2.${RELEASE_MINOR}.${PATCH}"
           SHORT_SHA="${GITHUB_SHA:0:8}"
           npm version "$VERSION" --no-git-tag-version --allow-same-version
           {

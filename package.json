@@ -1,6 +1,6 @@
 {
   "name": "CherryStudio",
-  "version": "2.0.0",
+  "version": "2.2.10",
   "private": true,
   "description": "A lightweight AI chat and translate assistant.",
   "desktopName": "CherryLite.desktop",
