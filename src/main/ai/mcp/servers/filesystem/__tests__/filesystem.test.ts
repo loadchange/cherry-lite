@@ -280,7 +280,7 @@ describe('filesystem MCP security', () => {
       await fs.writeFile(path.join(realDir, 'keep.txt'), 'keep-me')
       await fs.symlink(realDir, path.join(workspaceRoot, 'alias'), process.platform === 'win32' ? 'junction' : 'dir')
 
-      await deleteTool({ path: 'alias', recursive: true }, workspaceRoot)
+      await handleDeleteTool({ path: 'alias', recursive: true }, workspaceRoot)
 
       await expect(fs.lstat(path.join(workspaceRoot, 'alias'))).rejects.toMatchObject({ code: 'ENOENT' })
       await expect(fs.readFile(path.join(realDir, 'keep.txt'), 'utf-8')).resolves.toBe('keep-me')
@@ -292,7 +292,7 @@ describe('filesystem MCP security', () => {
       await fs.writeFile(realFile, 'keep-me')
       await fs.symlink(realFile, path.join(workspaceRoot, 'alias.txt'))
 
-      await deleteTool({ path: 'alias.txt' }, workspaceRoot)
+      await handleDeleteTool({ path: 'alias.txt' }, workspaceRoot)
 
       await expect(fs.lstat(path.join(workspaceRoot, 'alias.txt'))).rejects.toMatchObject({ code: 'ENOENT' })
       await expect(fs.readFile(realFile, 'utf-8')).resolves.toBe('keep-me')
@@ -308,7 +308,7 @@ describe('filesystem MCP security', () => {
       await fs.symlink(outsideRoot, path.join(workspaceRoot, 'escape-dir'), junction)
       await fs.symlink(realDir, path.join(outsideRoot, 'back-link'), junction)
 
-      await expect(deleteTool({ path: 'escape-dir/back-link', recursive: true }, workspaceRoot)).rejects.toThrow(
+      await expect(handleDeleteTool({ path: 'escape-dir/back-link', recursive: true }, workspaceRoot)).rejects.toThrow(
         ESCAPE_ERROR
       )
       await expect(fs.lstat(path.join(outsideRoot, 'back-link'))).resolves.toBeTruthy()
